@@ -8,6 +8,8 @@ Start in a disposable solo save and enable **Click & Drag Building**. For dedica
 
 Use a character who meets the chosen recipes' skill requirements, with a usable tool for each recipe.
 
+For the ghost error on 0.1.0, first select a recipe and hover its ghost for a few seconds before pressing the mouse button. The Lua error counter should stay steady. Rotate a wall while hovering, then start and release a short drag.
+
 1. With build cheats off, choose a wooden floor. Carry a hammer, three planks and enough nails. Drag across five valid tiles. Expect three ghosts and three floors, with one plank and one nail spent per floor.
 2. Put extra planks and nails on the ground or in a nearby container. Drag again. Only supplies in the character's inventory or carried bags should count or be used. Try a normal single click to check the existing Build menu behaviour.
 3. Drag a floor across a square that already has that floor. The preview should stop at that square. Repeat with a blocker placed after release by a second player. The earlier pieces should still finish, and the row should stop at the changed square.

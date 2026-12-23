@@ -8,6 +8,18 @@ local function replicate(action)
     action.square.objects[1] = { getSpriteName = function() return "test_floor" end }
 end
 
+assert(Test.place == nil, "leave PZ's placement event alone while its callback is unavailable")
+Test.createPlayer()
+assert(Test.place == nil, "early player creation must leave placement alone")
+function DoTileBuilding() Test.vanilla = Test.vanilla + 1 end
+Test.gameStart()
+local placement = Test.place
+local start = ISBuildAction.start
+assert(placement and placement ~= DoTileBuilding, "install after PZ loads its build callback")
+Test.createPlayer()
+Test.gameStart()
+assert(placement == Test.place and start == ISBuildAction.start, "install the build hooks only once")
+
 local cursor = Test.makeCursor()
 move(cursor, 1, 1, false, false)
 move(cursor, 1, 1, true, false)

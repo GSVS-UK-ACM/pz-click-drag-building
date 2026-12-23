@@ -116,8 +116,9 @@ Events = {
         Remove = function(callback) assert(callback == DoTileBuilding) end,
     },
     OnTick = { Add = function(callback) Test.tick = callback end },
+    OnGameStart = { Add = function(callback) Test.gameStart = callback end },
+    OnCreatePlayer = { Add = function(callback) Test.createPlayer = callback end },
 }
-function DoTileBuilding() Test.vanilla = Test.vanilla + 1 end
 function getCell()
     return {
         setDrag = function() Test.removedCursor = true end,

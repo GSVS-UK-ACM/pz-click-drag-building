@@ -1,5 +1,3 @@
-require "BuildingObjects/ISBuildingObject"
-require "BuildingObjects/ISBuildIsoEntity"
 require "BuildingObjects/TimedActions/ISBuildAction"
 require "TimedActions/ISTimedActionQueue"
 require "ISUI/ISInventoryPaneContextMenu"
@@ -7,9 +5,9 @@ require "ISUI/ISInventoryPaneContextMenu"
 local Row = require "PZClickDragBuilding/Row"
 local Materials = require "PZClickDragBuilding/Materials"
 
-local vanillaPlacement = DoTileBuilding
-local vanillaStart = ISBuildAction.start
-local vanillaPerform = ISBuildAction.perform
+local vanillaPlacement
+local vanillaStart
+local vanillaPerform
 local gestures = {}
 local batches = {}
 local handledRelease = {}
@@ -216,7 +214,7 @@ end
 -- Build 42.21 refreshes the action's container list immediately before the
 -- built-in multiplayer request. Restrict that refresh for this action only.
 -- The server still creates the vanilla entity and validates and consumes it.
-function ISBuildAction:start()
+local function startBuildAction(self)
     if not self.item.pzClickDragCarried then
         return vanillaStart(self)
     end
@@ -236,7 +234,7 @@ function ISBuildAction:start()
     return result
 end
 
-function ISBuildAction:perform()
+local function performBuildAction(self)
     vanillaPerform(self)
     if self.item.pzClickDragCarried then
         self.pzClickDragPerformed = getTimestampMs()
@@ -326,7 +324,24 @@ local function placeRow(cursor, render, x, y, z, square)
     startPiece(character, batch)
 end
 
--- Keep PZ's controller callback and other recipes on the original path.
-Events.OnDoTileBuilding2.Remove(vanillaPlacement)
-Events.OnDoTileBuilding2.Add(placeRow)
-Events.OnTick.Add(updateBatches)
+local function installBuildHooks()
+    if vanillaPlacement or type(DoTileBuilding) ~= "function" or not ISBuildIsoEntity then
+        return
+    end
+
+    -- The client loads this mod before the world loads its building classes.
+    -- Capture the existing mouse callback only once PZ has registered it.
+    vanillaPlacement = DoTileBuilding
+    vanillaStart = ISBuildAction.start
+    vanillaPerform = ISBuildAction.perform
+    ISBuildAction.start = startBuildAction
+    ISBuildAction.perform = performBuildAction
+
+    -- Keep PZ's controller callback and other recipes on the original path.
+    Events.OnDoTileBuilding2.Remove(vanillaPlacement)
+    Events.OnDoTileBuilding2.Add(placeRow)
+    Events.OnTick.Add(updateBatches)
+end
+
+Events.OnCreatePlayer.Add(installBuildHooks)
+Events.OnGameStart.Add(installBuildHooks)
