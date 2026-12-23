@@ -1,0 +1,9 @@
+# Handover
+
+- Target PZ 42.21.0 for solo and the owner's main dedicated server. The approved interaction uses one recipe per drag, carried supplies and a continuous row. Code is under `src/PZClickDragBuilding`.
+- The private source repository is [GSVS-UK-ACM/pz-click-drag-building](https://github.com/GSVS-UK-ACM/pz-click-drag-building). The README-only [Projects Hub pull request #1](https://github.com/GSVS-UK-ACM/GSVS-Projects-Hub/pull/1) is open and was reported mergeable by GitHub. It was prepared in a clean checkout. Verified a single source row and `git diff --check`.
+- Hub README edit — Retry 1 corrected the surrounding catalogue text. Hub branch push — Retry 1 succeeded through the GitHub credential helper outside the sandbox after its shell could not start inside it.
+- `PZCD-M2-001` passed the offline 42.21.0 Kahlua regression checks for axis projection, stock caps, single-click fallback, blocked tiles, queued placement, delayed replication and cancellation. They simulate game input, inventory and placement. `PZCD-M3-001` still requires actual game verification.
+- The 0.1.0 client and server test ZIPs are byte-identical. They passed per-file SHA-256 comparison with the source. Archive SHA-256 is `7AF2B39876F34C9638091AF6BBE6A69044E47D86D482D515C4653A954EFF1AA4`. The five installed files were also compared with source and the mod was enabled in the workstation's default mod list after making a backup. Existing saves were untouched.
+- Disposable 42.21.0 server start — Retry 1 moved from a console-access failure to an isolated profile running in a hidden process. It stopped making progress after loading networking libraries and did not reach `SERVER STARTED` in 100 seconds. The temporary process was stopped. The main server was not accessed.
+- Next, begin with the floor-row case in a disposable solo save, then use the same build on the main server. Follow [the acceptance checklist](TESTING.md).

@@ -1,0 +1,5 @@
+{
+    "IGUI_PZClickDragBuilding_Blocked": "Row stopped. That tile is blocked.",
+    "IGUI_PZClickDragBuilding_Supplies": "Row stopped. Check your carried tools and materials.",
+    "IGUI_PZClickDragBuilding_Failed": "Row stopped. The next piece could not be placed."
+}
