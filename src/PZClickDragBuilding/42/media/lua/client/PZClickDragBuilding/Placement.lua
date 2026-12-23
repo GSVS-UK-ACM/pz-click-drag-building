@@ -55,19 +55,12 @@ local function rowKind(cursor)
     return nil
 end
 
-local function mouseOverUI()
-    local ui = UIManager.getUI()
-    for index = 0, ui:size() - 1 do
-        if ui:get(index):isMouseOver() then
-            return true
-        end
-    end
-    return false
-end
-
 local function makeCursor(source, kind)
     local character = source.character
     local cursor = ISBuildIsoEntity:new(character, source.objectInfo, source.nSprite, Materials.carriedContainers(character))
+    -- The Build menu defaults to manual ingredients. A row fills its own
+    -- recipe from carried stock and leaves the menu's selections untouched.
+    cursor.buildPanelLogic:setManualSelectInputs(false)
     cursor.player = character:getPlayerNum()
     cursor.dragNilAfterPlace = false
     cursor.drawFloorGrid = false
@@ -108,9 +101,10 @@ local function recipePreview(gesture, x, y)
     local dx, dy = Row.project(gesture.x, gesture.y, x, y, gesture.axis)
     local requested = math.max(math.abs(dx), math.abs(dy)) + 1
     local affordable = Materials.affordable(cursor, requested)
-    return Row.preview(gesture, dx, dy, affordable, function(tile)
+    local tiles, reason = Row.preview(gesture, dx, dy, affordable, function(tile)
         return placementSquare(cursor, tile) ~= nil
     end)
+    return tiles, reason, requested
 end
 
 local function matchingObject(square, sprite)
@@ -252,8 +246,7 @@ end
 
 local function placeRow(cursor, render, x, y, z, square)
     local character = cursor.character
-    if cursor.Type ~= "ISBuildIsoEntity" or not character or not cursor.craftRecipe
-        or cursor.buildPanelLogic:isManualSelectInputs() then
+    if cursor.Type ~= "ISBuildIsoEntity" or not character or not cursor.craftRecipe then
         return vanillaPlacement(cursor, render, x, y, z, square)
     end
     local gesture = gestures[character]
@@ -273,11 +266,9 @@ local function placeRow(cursor, render, x, y, z, square)
     end
     if not gesture then
         local kind = rowKind(cursor)
-        if not kind or not character:isBuildButtonDown() or cursor.blockBuild or batches[character] then
+        if not kind or not character:isBuildButtonDown() or cursor.buildPanelLogic:isCraftActionInProgress()
+            or batches[character] then
             return vanillaPlacement(cursor, render, x, y, z, square)
-        end
-        if mouseOverUI() then
-            return
         end
         gesture = beginGesture(cursor, kind, x, y, z)
         gestures[character] = gesture
@@ -300,7 +291,7 @@ local function placeRow(cursor, render, x, y, z, square)
 
     gestures[character] = nil
     handledRelease[character] = true
-    if z ~= gesture.z or mouseOverUI() then
+    if z ~= gesture.z then
         return
     end
     if not gesture.moved then
@@ -309,13 +300,12 @@ local function placeRow(cursor, render, x, y, z, square)
         cursor.canBeBuild = square and cursor:isValid(square)
         return vanillaPlacement(cursor, render, x, y, z, square)
     end
-    local tiles, reason = recipePreview(gesture, x, y)
+    local tiles, reason, requested = recipePreview(gesture, x, y)
+    local recipeName = gesture.cursor.objectInfo:getScript():getName()
+    local limit = reason and (" (" .. reason .. ")") or ""
+    print(string.format("[PZClickDragBuilding] Released %s row with %d/%d preview tiles%s.", recipeName, #tiles, requested, limit))
     if #tiles == 0 then
         notify(character, reason)
-        return
-    end
-    local queue = ISTimedActionQueue.getTimedActionQueue(character)
-    if queue.queue[1] then
         return
     end
     getCell():setDrag(nil, character:getPlayerNum())

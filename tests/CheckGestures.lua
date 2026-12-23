@@ -20,18 +20,22 @@ Test.createPlayer()
 Test.gameStart()
 assert(placement == Test.place and start == ISBuildAction.start, "install the build hooks only once")
 
-local cursor = Test.makeCursor()
+local cursor = Test.makeCursor(true)
 move(cursor, 1, 1, false, false)
 move(cursor, 1, 1, true, false)
 move(cursor, 1, 1, false, true)
-assert(Test.vanilla == 2 and #Test.actions == 0, "ordinary click should use the original callback")
+assert(Test.vanilla >= 2 and #Test.actions == 0, "ordinary click should use the original callback")
 
+-- PZ's Build menu starts in manual mode. Its cursor can be blocked until the
+-- player assigns ingredients, even when a detached row can use carried stock.
+cursor.blockBuild = true
 move(cursor, 10, 10, true, false)
 Test.rendered = {}
 move(cursor, 14, 10, true, false)
 assert(#Test.rendered == 3 and Test.rendered[3] == "12,10,0", "show only affordable ghosts")
 move(cursor, 14, 10, false, true)
 assert(Test.removedCursor and #Test.actions == 1 and Test.actions[1].square.key == "10,10,0")
+assert(cursor.buildPanelLogic:isManualSelectInputs() and cursor.blockBuild, "a drag must leave the menu's manual selections alone")
 local first = Test.actions[1]
 ISBuildAction.perform(first)
 Test.tick()

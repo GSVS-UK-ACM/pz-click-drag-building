@@ -52,9 +52,12 @@ Test.actor = {
     isDead = function() return false end,
 }
 
-local function recipeLogic()
+local function recipeLogic(manual)
     return {
-        isManualSelectInputs = function() return false end,
+        manual = manual,
+        isManualSelectInputs = function(self) return self.manual end,
+        setManualSelectInputs = function(self, value) self.manual = value end,
+        isCraftActionInProgress = function() return false end,
         setContainers = function(self, value) self.containers = value end,
         canPerformCurrentRecipe = function() return capacity > 0 end,
         getPossibleCraftCount = function() return capacity end,
@@ -79,10 +82,10 @@ local face = {
     getTileInfo = function() return { getSpriteName = function() return "test_floor" end } end,
 }
 
-function Test.makeCursor()
+function Test.makeCursor(manual)
     return {
         Type = "ISBuildIsoEntity", character = Test.actor, player = 0, nSprite = 1, craftRecipe = recipe,
-        objectInfo = { getScript = function() return script end }, buildPanelLogic = recipeLogic(),
+        objectInfo = { getScript = function() return script end }, buildPanelLogic = recipeLogic(manual),
         getFace = function() return face end, getSprite = function(self) return self.sprite end,
         isValid = function(_, square) return not blocked[square.key] end,
         render = function(_, x, y, z) Test.rendered[#Test.rendered + 1] = Test.square(x, y, z).key end,
@@ -127,7 +130,7 @@ function getCell()
 end
 
 ISInventoryPaneContextMenu = { getContainers = function() return list({ inventory, bag, "ground" }) end }
-ISBuildIsoEntity = { new = function() return Test.makeCursor() end }
+ISBuildIsoEntity = { new = function() return Test.makeCursor(true) end }
 ISBuildAction = {
     start = function(self)
         local containers = ISInventoryPaneContextMenu.getContainers(self.character)
@@ -141,6 +144,7 @@ ISBuildAction = {
 ISBuildingObject = {
     tryBuild = function(cursor, x, y, z)
         assert(#Test.actions == 0 and cursor:getSprite() == "test_floor")
+        assert(not cursor.buildPanelLogic:isManualSelectInputs(), "a drag must select carried supplies automatically")
         local action = { item = cursor, character = cursor.character, square = Test.square(x, y, z) }
         Test.actions[1] = action
         ISBuildAction.start(action)

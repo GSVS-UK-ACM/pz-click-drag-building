@@ -4,7 +4,7 @@ Choose a wall, frame or floor in the Build menu. Hover it in the world and press
 
 A row uses one recipe. Drag a row of frames, then select the wall recipe and drag across those frames to finish them. Floor rows follow the dominant grid axis. Wall rows follow the chosen wall edge.
 
-The preview ends at the first blocked tile or when your carried supplies run out. If a tile or your supplies change while the character is building, the row stops. You can cancel using the usual timed-action controls. A normal single click and the Build menu's manual ingredient mode use PZ's single-piece placement.
+The preview ends at the first blocked tile or when your carried supplies run out. If a tile or your supplies change while the character is building, the row stops. You can cancel using the usual timed-action controls. A drag selects its own carried supplies. A single click still uses the Build menu's selected ingredients and PZ's single-piece placement.
 
 ## Test build
 
