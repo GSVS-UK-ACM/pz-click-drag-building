@@ -8,6 +8,14 @@ To extend an upper floor, start on the first empty spot next to the existing flo
 
 The preview ends at the first blocked tile or when your carried supplies run out. If a tile or your supplies change while the character is building, the row stops. You can cancel using the usual timed-action controls. A drag selects its own carried supplies. A single click still uses the Build menu's selected ingredients and PZ's single-piece placement.
 
+## Gameplay
+
+![Gameplay demo showing a wooden floor preview dragged into a row, then built tile by tile](docs/media/click-and-drag-building.gif)
+
+![Row of wooden wall frames along the edge of a plank deck](docs/media/wall-frame-row.png)
+
+![Translucent wall previews lined up beside a fire and rescue van](docs/media/wall-placement-preview.png)
+
 ## Test build
 
 The mod ID is `PZClickDragBuilding`. The target is Project Zomboid 42.21.0 in solo and dedicated multiplayer. See [the handover](docs/HANDOVER.md) for verified results and outstanding checks.
