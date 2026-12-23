@@ -34,13 +34,34 @@ local blocked = {}
 local map = {}
 
 Test = { actions = {}, status = {}, rendered = {}, clock = 1000, online = true, vanilla = 0 }
+local function squareId(x, y, z)
+    return x .. "," .. y .. "," .. z
+end
+
 function Test.square(x, y, z)
-    local key = x .. "," .. y .. "," .. z
+    local key = squareId(x, y, z)
     if not map[key] then
         local objects = {}
-        map[key] = { getObjects = function() return list(objects) end, objects = objects, key = key }
+        map[key] = {
+            getObjects = function() return list(objects) end,
+            HasStairsBelow = function(self) return self.stairsBelow end,
+            connectedWithFloor = function()
+                if z == 0 then return true end
+                for _, neighbor in ipairs({ squareId(x - 1, y, z), squareId(x + 1, y, z),
+                    squareId(x, y - 1, z), squareId(x, y + 1, z) }) do
+                    if map[neighbor] and #map[neighbor].objects > 0 then return true end
+                end
+                return false
+            end,
+            objects = objects,
+            key = key,
+        }
     end
     return map[key]
+end
+
+function Test.floorObject(sprite)
+    return { getSpriteName = function() return sprite end, getTextureName = function() return sprite end }
 end
 
 Test.actor = {
@@ -82,13 +103,24 @@ local face = {
     getTileInfo = function() return { getSpriteName = function() return "test_floor" end } end,
 }
 
+local function draw(_, x, y, z)
+    Test.rendered[#Test.rendered + 1] = Test.square(x, y, z).key
+end
+
 function Test.makeCursor(manual)
     return {
         Type = "ISBuildIsoEntity", character = Test.actor, player = 0, nSprite = 1, craftRecipe = recipe,
         objectInfo = { getScript = function() return script end }, buildPanelLogic = recipeLogic(manual),
         getFace = function() return face end, getSprite = function(self) return self.sprite end,
-        isValid = function(_, square) return not blocked[square.key] end,
-        render = function(_, x, y, z) Test.rendered[#Test.rendered + 1] = Test.square(x, y, z).key end,
+        isValid = function(self, square)
+            if blocked[square.key] then return false end
+            local callback = self.objectInfo:getScript():getOnIsValid()
+            local validate = callback == "BuildRecipeCode.floor.OnIsValid"
+                and BuildRecipeCode.floor.OnIsValid or PZClickDragBuildingCheckSupportedFloor
+            return validate({ square = square, tileInfo = face:getTileInfo() })
+        end,
+        render = draw,
+        spriteCache = { test_floor = { RenderGhostTileColor = draw } },
     }
 end
 
@@ -98,8 +130,10 @@ function Test.afford(value) capacity = value end
 function require(path)
     if path == "PZClickDragBuilding/Row" then return testRow end
     if path == "PZClickDragBuilding/Materials" then return testMaterials end
+    if path == "PZClickDragBuilding/FloorPreview" then return testFloorPreview end
 end
 
+luautils = { stringStarts = function(value, prefix) return value:sub(1, #prefix) == prefix end }
 ArrayList = { new = function() return list({}) end }
 function getPlayerInventory()
     return { inventoryPane = { inventoryPage = { backpacks = { { inventory = inventory }, { inventory = bag } } } } }

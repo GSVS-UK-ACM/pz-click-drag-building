@@ -4,6 +4,7 @@ require "ISUI/ISInventoryPaneContextMenu"
 
 local Row = require "PZClickDragBuilding/Row"
 local Materials = require "PZClickDragBuilding/Materials"
+local FloorPreview = require "PZClickDragBuilding/FloorPreview"
 
 local vanillaPlacement
 local vanillaStart
@@ -101,8 +102,18 @@ local function recipePreview(gesture, x, y)
     local dx, dy = Row.project(gesture.x, gesture.y, x, y, gesture.axis)
     local requested = math.max(math.abs(dx), math.abs(dy)) + 1
     local affordable = Materials.affordable(cursor, requested)
+    local canUsePlannedSupport = gesture.kind == "floor" and gesture.z ~= 0 and FloorPreview.canUsePlannedSupport(cursor)
+    local hasPreviousFloor = false
     local tiles, reason = Row.preview(gesture, dx, dy, affordable, function(tile)
-        return placementSquare(cursor, tile) ~= nil
+        local square = squareFor(cursor, tile)
+        if not square then return false end
+        local valid = cursor:isValid(square)
+        if not valid and canUsePlannedSupport and hasPreviousFloor and not square:connectedWithFloor() then
+            valid = FloorPreview.isValidWithPlannedSupport(cursor, square)
+            tile.plannedSupport = valid
+        end
+        hasPreviousFloor = valid
+        return valid
     end)
     return tiles, reason, requested
 end
@@ -241,7 +252,7 @@ local function beginGesture(cursor, kind, x, y, z)
     if kind == "wall" then
         axis = batchCursor.north and "x" or "y"
     end
-    return { source = cursor, cursor = batchCursor, x = x, y = y, z = z, axis = axis, moved = false }
+    return { source = cursor, cursor = batchCursor, kind = kind, x = x, y = y, z = z, axis = axis, moved = false }
 end
 
 local function placeRow(cursor, render, x, y, z, square)
@@ -280,7 +291,11 @@ local function placeRow(cursor, render, x, y, z, square)
             if gesture.moved then
                 local tiles = recipePreview(gesture, x, y)
                 for _, tile in ipairs(tiles) do
-                    gesture.cursor:render(tile.x, tile.y, tile.z, squareFor(gesture.cursor, tile))
+                    if tile.plannedSupport then
+                        FloorPreview.drawSupportedGhost(gesture.cursor, tile)
+                    else
+                        gesture.cursor:render(tile.x, tile.y, tile.z, squareFor(gesture.cursor, tile))
+                    end
                 end
             elseif square then
                 cursor:render(x, y, z, square)
@@ -303,7 +318,8 @@ local function placeRow(cursor, render, x, y, z, square)
     local tiles, reason, requested = recipePreview(gesture, x, y)
     local recipeName = gesture.cursor.objectInfo:getScript():getName()
     local limit = reason and (" (" .. reason .. ")") or ""
-    print(string.format("[PZClickDragBuilding] Released %s row with %d/%d preview tiles%s.", recipeName, #tiles, requested, limit))
+    print(string.format("[PZClickDragBuilding] Released %s row on level %d with %d/%d preview tiles%s.",
+        recipeName, gesture.z, #tiles, requested, limit))
     if #tiles == 0 then
         notify(character, reason)
         return

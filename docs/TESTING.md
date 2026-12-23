@@ -15,9 +15,11 @@ For the ghost error on 0.1.0, first select a recipe and hover its ghost for a fe
 3. Drag a floor across a square that already has that floor. The preview should stop at that square. Repeat with a blocker placed after release by a second player. The earlier pieces should still finish, and the row should stop at the changed square.
 4. Rotate using the current Rotate Building binding and place a row of wooden wall frames. Test both wall directions and reverse the drag direction. Select a wall recipe and drag over the frames. Check that each finished wall replaces the frame on its own tile.
 5. Cancel partway through a row by moving away. Completed pieces should stay. No later piece should start. Restart a new row after cancellation.
+6. From an existing upper floor, start on the first empty tile beside it and drag at least three tiles out. Expect the entire affordable row to preview and each step to provide support for the next. Starting away from any supporting edge should show no row. PZ still checks for stairs and existing objects.
+7. Join multiplayer and wait for the chat tab to finish loading. Expect one pink thank-you in local chat without sending a player message. In solo, check the console for the notice.
 
 Record the exact game version, where the game ran, and the actual result of each check. If multiplayer stops before a piece appears, capture the client and server log entries around that attempt. To remove the mod, disable it in solo or remove its ID from the server's `Mods=` list while stopped. Use the pre-test backup if the test placements need to be undone.
 
 ## Offline checks
 
-Compile `tests/PZLuaChecks.java` with `javac -d dist/check-classes tests/PZLuaChecks.java` from this repository. From the PZ installation directory run `jre64/bin/java.exe -cp "projectzomboid.jar;<project>/dist/check-classes" PZLuaChecks "<project>"`. The harness runs the mod's Lua with PZ's Kahlua VM and simulates game input, materials and placement. It cannot replace the in-game checks above.
+Compile `tests/PZLuaChecks.java` with `javac -d dist/check-classes tests/PZLuaChecks.java` from this repository. From the PZ installation directory run `jre64/bin/java.exe -cp "projectzomboid.jar;<project>/dist/check-classes" PZLuaChecks "<project>"`. The harness runs the mod's Lua and the installed floor recipe predicate in PZ's Kahlua VM. It simulates game input, materials, placement and chat.

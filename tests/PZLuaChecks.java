@@ -27,10 +27,16 @@ public class PZLuaChecks {
 
         set.invoke(environment, "testRow", run(mod.resolve("Row.lua"), environment, thread, load, call)[1]);
         set.invoke(environment, "testMaterials", run(mod.resolve("Materials.lua"), environment, thread, load, call)[1]);
+        set.invoke(environment, "testFloorPreview", run(mod.resolve("FloorPreview.lua"), environment, thread, load, call)[1]);
+        run(Path.of("media/lua/server/BuildRecipeCode/buildRecipeCode.lua"), environment, thread, load, call);
         run(project.resolve("tests/PlacementChecks.lua"), environment, thread, load, call);
         run(mod.resolve("Placement.lua"), environment, thread, load, call);
         run(project.resolve("tests/CheckGestures.lua"), environment, thread, load, call);
-        System.out.println("PZ Kahlua checks passed for row geometry, carried stock, gesture fallback, sequencing and cancellation.");
+        try (Reader notice = Files.newBufferedReader(mod.resolve("SupportMessage.lua"))) {
+            set.invoke(environment, "testNoticeLoader", load.invoke(null, notice, "SupportMessage.lua", environment));
+        }
+        run(project.resolve("tests/CheckSupportMessage.lua"), environment, thread, load, call);
+        System.out.println("PZ Kahlua checks passed for row geometry, carried stock, upper-floor support, sequencing, cancellation and chat.");
     }
 
     private static Object[] run(Path path, Object env, Object thread, Method load, Method call) throws Exception {

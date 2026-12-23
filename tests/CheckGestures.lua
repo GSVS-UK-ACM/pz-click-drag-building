@@ -1,11 +1,12 @@
-local function move(cursor, x, y, down, released)
+local function move(cursor, x, y, down, released, z)
+    z = z or 0
     Test.actor.down = down
     Test.actor.released = released
-    Test.place(cursor, true, x, y, 0, Test.square(x, y, 0))
+    Test.place(cursor, true, x, y, z, Test.square(x, y, z))
 end
 
 local function replicate(action)
-    action.square.objects[1] = { getSpriteName = function() return "test_floor" end }
+    action.square.objects[1] = Test.floorObject("test_floor")
 end
 
 assert(Test.place == nil, "leave PZ's placement event alone while its callback is unavailable")
@@ -59,3 +60,29 @@ table.remove(Test.actions, 1)
 Test.tick()
 assert(#Test.actions == 0, "a cancelled piece must not start another action")
 assert(ISInventoryPaneContextMenu.getContainers(Test.actor):contains("ground"), "restore vanilla inventory lookup")
+
+Test.afford(5)
+Test.square(39, 40, 1).objects[1] = Test.floorObject("existing_floor")
+Test.square(43, 40, 1).stairsBelow = true
+move(cursor, 40, 40, true, false, 1)
+Test.rendered = {}
+move(cursor, 44, 40, true, false, 1)
+assert(#Test.rendered == 3 and Test.rendered[3] == "42,40,1", "extend from the edge and stop before stairs")
+assert(not Test.square(41, 40, 1):connectedWithFloor(), "the preview must not create any real floor support")
+move(cursor, 44, 40, false, true, 1)
+for x = 40, 42 do
+    local action = Test.actions[1]
+    assert(action.square.key == x .. ",40,1", "only start this floor after the adjacent floor exists")
+    assert(action.item.objectInfo:getScript():getOnIsValid() == "BuildRecipeCode.floor.OnIsValid",
+        "real actions must use the original floor validation")
+    ISBuildAction.perform(action)
+    replicate(action)
+    Test.tick()
+end
+assert(#Test.actions == 0, "the row ends before the stairs")
+
+Test.afford(3)
+move(cursor, 60, 60, true, false, 1)
+Test.rendered = {}
+move(cursor, 62, 60, true, false, 1)
+assert(#Test.rendered == 0, "the first tile needs real floor support")
