@@ -1,5 +1,13 @@
 # Click & Drag Building for Project Zomboid
 
+## Download and install
+
+[Download version 0.1.3 from Nexus Mods](https://www.nexusmods.com/projectzomboid/mods/546?tab=files) for Project Zomboid Build 42.21.0.
+
+Extract `PZClickDragBuilding` into your user `Zomboid/mods` folder and enable **Click & Drag Building** for your save. On a dedicated server, install the same version on the server and clients, then add `PZClickDragBuilding` to the server's `Mods=` list. The ZIP includes an `INSTALL.txt` with the full steps.
+
+## Controls
+
 Choose a wall, frame or floor in the Build menu. Hover it in the world and press the Rotate Building key (`R` by default) to turn a wall. Hold the build button and drag along the grid. Release to build the previewed pieces one at a time, starting where you pressed the button.
 
 A row uses one recipe. Drag a row of frames, then select the wall recipe and drag across those frames to finish them. Floor rows follow the dominant grid axis. Wall rows follow the chosen wall edge.
@@ -16,11 +24,11 @@ The preview ends at the first blocked tile or when your carried supplies run out
 
 ![Translucent wall previews lined up beside a fire and rescue van](docs/media/wall-placement-preview.png)
 
-## Test build
+[Nexus Mods listing](https://www.nexusmods.com/projectzomboid/mods/546) · [Patreon post](https://www.patreon.com/GSVS_UK_ACM/posts/click-drag-build-179140873) · [Instagram carousel](https://www.instagram.com/gsvs_uk_acm/p/DhVHaSakW49/)
 
-The mod ID is `PZClickDragBuilding`. The target is Project Zomboid 42.21.0 in solo and dedicated multiplayer. See [the handover](docs/HANDOVER.md) for verified results and outstanding checks.
+## Build from source
 
-Copy `src/PZClickDragBuilding` to the game's user `mods` folder and enable **Click & Drag Building** in a disposable save. Before using it on a dedicated server, install the same test build on the server and clients and add `PZClickDragBuilding` to the server's `Mods` list during an agreed test window.
+Copy `src/PZClickDragBuilding` to the game's user `mods` folder and enable **Click & Drag Building** in a disposable save. See [the handover](docs/HANDOVER.md) for verified results and outstanding checks.
 
 Use [the acceptance checklist](docs/TESTING.md) to test installation and play through the building cases. Run `pwsh -NoProfile -File tools/Build-TestPackage.ps1` to create the manual-install ZIP in `dist/`.
 
